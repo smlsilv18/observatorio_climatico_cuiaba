@@ -49,7 +49,7 @@ Regra: ausência não é zero. Valores ausentes são preservados como NULL e exc
 ## Consultas
 Dia chuvoso = precipitacao_mm >= 1.0mm
 - Média das máximas: AVG(temperatura_maxima_c) = 33.87°C
-- Pico: MAX(temperatura_maxima_c) = 39.5°C em 07/10/2026
+- Pico: MAX(temperatura_maxima_c) = 39.5°C em 24/10/2026
 - Total chuva: SUM(precipitacao_mm) = 83.8mm em 7 dias chuvosos
 
 ## Qualidade
@@ -62,5 +62,5 @@ Aviso: Estimativa de modelo, comparar com fonte oficial UFMT/INMET. A estação 
 
 ## Resultados
 - Média das máximas: 33.87°C
-- Pico: 39.5°C em 07/10/2026
+- Pico: 39.5°C em 24/10/2026
 - Total chuva modelo: 83.8mm
