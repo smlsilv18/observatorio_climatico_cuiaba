@@ -1,66 +1,66 @@
-# Observatório Climático Local — Cuiabá/MT
+# Observatório Climático Local - Cuiabá/MT
 
 ## Objetivo
 Organizar e analisar dados meteorológicos históricos de Cuiabá/MT para produzir informações iniciais sobre temperatura e precipitação, úteis à compreensão das condições climáticas locais.
 
 ## Público-alvo
-Moradores, estudantes, trabalhadores e pessoas interessadas nas condições meteorológicas de Cuiabá.
+Moradores do Centro, estudantes, trabalhadores e pessoas interessadas nas condições meteorológicas de Cuiabá. Foco em trabalhadores informais que se deslocam a pé e de ônibus no Centro.
 
 ## Recorte
 - Localidade: Cuiabá/MT
-- Coordenadas: latitude -15.6014; longitude -56.0979
+- Coordenadas: latitude -15.6014, longitude -56.0979
 - Período: 01/10/2026 a 30/10/2026 (30 dias)
-- Variáveis: temperatura mínima diária (°C), temperatura máxima diária (°C) e precipitação diária acumulada (mm)
-- Fonte: Open-Meteo Historical Weather API (`https://archive-api.open-meteo.com/v1/archive`)
-- Fuso: `America/Cuiaba`
+- Variáveis: temperatura máxima diária (°C), temperatura mínima diária (°C) e precipitação diária (mm)
+- Fonte: Open-Meteo Historical Weather API
+- Fuso: America/Cuiaba
+- Coleta realizada em: 18/11/2026
 
 ## Estrutura
-- `coleta.py`: consulta a API e preserva a resposta integral em JSON.
-- `banco.py`: tratamento, validação e carga idempotente no DuckDB.
-- `consultas.sql`: consultas da análise.
-- `dados/`: JSON original e banco DuckDB gerados durante a execução.
-- `docs/escopo-1/AE2/`: relatório técnico.
+- coleta.py: consulta a API e preserva a resposta integral em JSON.
+- banco.py: tratamento, validação e carga no DuckDB.
+- grafico.py: gera gráfico de temperatura máxima e mínima de 30 dias.
+- dados/: JSON original e banco gerado durante a execução.
+- docs/escopo-1/AE2/: relatório técnico.
 
 ## Preparação
 Recomendado Python 3.10 ou superior.
-
-```bash
-python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# Linux/macOS:
-source .venv/bin/activate
+python -m venv venv
+.\venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-## Execução
-Na raiz do repositório, execute na ordem:
-
-```bash
+## Como executar
 python coleta.py
 python banco.py
-```
+py -m streamlit run app.py
 
-O arquivo `dados/dados_originais.json` preserva a resposta recebida da API. O arquivo `dados/observatorio.duckdb` contém a tabela `clima_diario`. Para executar as consultas, abra o banco no DuckDB e execute o conteúdo de `consultas.sql`.
+## Dicionário de dados - Tabela principal: clima_diario
+PK: (cidade, data) - CREATE OR REPLACE, sem duplicar se rodar de novo.
 
-## Tabela principal: clima_diario
-- `data` DATE, chave primária: dia do registro.
-- `temperatura_minima_c` DOUBLE: temperatura mínima diária em °C.
-- `temperatura_maxima_c` DOUBLE: temperatura máxima diária em °C.
-- `precipitacao_mm` DOUBLE: precipitação acumulada diária em mm.
+cidade VARCHAR - Fixo Cuiaba - Não nulo
+data DATE - time Open-Meteo - Não nulo
+latitude DOUBLE - -15.6014 - Não nulo
+longitude DOUBLE - -56.0979 - Não nulo
+temperatura_maxima_c DOUBLE - temperature_2m_max - Permite NULL, nunca vira zero
+temperatura_minima_c DOUBLE - temperature_2m_min - Permite NULL
+precipitacao_mm DOUBLE - precipitation_sum - Permite NULL, >=0
 
-## Perguntas e indicadores
-1. Como variaram as temperaturas mínima e máxima em cada dia?
-2. Quais dias tiveram maior precipitação?
-3. Qual a média das temperaturas máximas e a precipitação acumulada no período?
+Regra: ausência não é zero. Valores ausentes são preservados como NULL e excluídos do cálculo.
 
-KPIs: média das temperaturas máximas (°C), maior temperatura máxima (°C) e precipitação acumulada (mm).
+## Consultas
+Dia chuvoso = precipitacao_mm >= 1.0mm
+- Média das máximas: AVG(temperatura_maxima_c) = 33.87°C
+- Pico: MAX(temperatura_maxima_c) = 39.5°C em 07/10/2026
+- Total chuva: SUM(precipitacao_mm) = 83.8mm em 7 dias chuvosos
 
-## Qualidade e reexecução
-O tratamento converte datas e números, verifica 30 dias, datas duplicadas, cobertura do período, coerência entre mínima e máxima e precipitação negativa. Valores ausentes são preservados como nulos, nunca convertidos automaticamente em zero. A carga apaga e recarrega somente o recorte definido, evitando duplicidade quando o processo é repetido.
+## Qualidade
+Contagem 30 dias, duplicidade 0, nulos permitidos, tipos DATE/DOUBLE, faixa -10 a 50°C e precip >=0, cobertura completa. Se falhar: re-coletar, deduplicar, manter NULL.
 
-## Limitações
-Os dados da Open-Meteo são dados meteorológicos históricos modelados/reanalisados e não devem ser descritos como medições diretas de uma estação local sem confirmação. O recorte de 30 dias não representa todo o clima anual e não constitui previsão meteorológica. Resultados são descritivos e não demonstram, isoladamente, relações causais ou impactos na saúde. Não são coletados dados pessoais da comunidade.
+## Limitações e ética
+Dados são de reanálise por grade (ERA5 via Open-Meteo), não de estação física local. Não devem ser descritos como medições diretas de estação local sem confirmação. Análise de 30 dias não representa clima de longo prazo, não é previsão. Não inclui sensação térmica e umidade do solo.
 
-## Reprodutibilidade
-A coleta exige conexão com a internet. Registre no relatório a data efetiva da coleta, a quantidade retornada, as validações, os resultados reais dos KPIs e inclua capturas de tela da execução. Não invente resultados antes de executar os scripts.
+Aviso: Estimativa de modelo, comparar com fonte oficial UFMT/INMET. A estação UFMT registrou 99mm só na madrugada de 14 para 15/10 com alagamentos, e o total CEMADEN ficou perto da normal de 128.6mm. Pelo modelo outubro pareceria seco, mas metade da chuva caiu numa só noite.
+
+## Resultados
+- Média das máximas: 33.87°C
+- Pico: 39.5°C em 07/10/2026
+- Total chuva modelo: 83.8mm
