@@ -32,7 +32,7 @@ col2.metric("Maior Temperatura", f"{maior['temperatura_maxima_c']:.1f} °C em {m
 col3.metric("Chuva total 30 dias (modelo)", f"{total_chuva:.1f} mm")
 col4.metric("Dias chuvosos (>=1mm)", f"{dias_chuvosos} dias")
 
-st.warning("⚠️ Dados de modelo (GFS 0.25°) - passível de viés. Total modelo 83,8mm vs Oficial UFMT/INMET 99mm. Em caso de divergência >10mm: 1) Priorizar o dado oficial, 2) Revisar a coleta no banco.py, 3) Registrar na aba Validação.")
+st.warning("⚠️ Dados de modelo (GFS 0.25°) - passível de viés. Total modelo 83,8mm vs Oficial UFMT/INMET 99mm vs Normal CEMADEN 128,6mm. Em caso de divergência >10mm: 1) Priorizar o dado oficial, 2) Revisar a coleta no banco.py, 3) Registrar na aba Validação.")
 
 st.subheader("Gráfico de 30 dias")
 st.line_chart(df.set_index("data")[["temperatura_maxima_c", "temperatura_minima_c"]])
